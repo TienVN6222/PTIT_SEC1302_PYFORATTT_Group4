@@ -27,6 +27,7 @@
 \- Trạng thái: chưa triển khai hoặc kiểm thử trên cluster.
 
 
+
 \## A2 — Deployment frontend-web
 
 
@@ -42,6 +43,28 @@
 \- File được hỗ trợ: k8s/apps/10-frontend-deployment.yaml.
 
 \- Tự thực hiện: nhập cấu hình, đọc và kiểm tra thay đổi.
+
+\- Trạng thái: chưa triển khai hoặc kiểm thử trên cluster.
+
+
+
+\## A2 — Service frontend-web
+
+
+
+\- Ngày: 2026-11-08.
+
+\- AI sử dụng: ChatGPT của OpenAI.
+
+\- Hỗ trợ: gợi ý và giải thích cấu hình Service,
+
+&#x20; ClusterIP, selector, port và targetPort.
+
+\- File được hỗ trợ: k8s/apps/11-frontend-service.yaml.
+
+\- Tự thực hiện: nhập cấu hình và đối chiếu selector
+
+&#x20; của Service với nhãn Pod trong Deployment.
 
 \- Trạng thái: chưa triển khai hoặc kiểm thử trên cluster.
 
