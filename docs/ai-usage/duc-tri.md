@@ -68,3 +68,23 @@
 
 \- Trạng thái: chưa triển khai hoặc kiểm thử trên cluster.
 
+## A2 — Ứng dụng HTTP mẫu backend-api
+
+
+
+\- Ngày: 2026-11-08.
+
+\- AI sử dụng: ChatGPT của OpenAI.
+
+\- Hỗ trợ: gợi ý cấu hình ConfigMap, Deployment, Service;
+
+&#x20; giải thích data, volumes và volumeMounts.
+
+\- File được hỗ trợ: k8s/apps/20-backend-api.yaml.
+
+\- Tự thực hiện: nhập cấu hình, đối chiếu namespace,
+
+&#x20; nhãn selector và tên tham chiếu ConfigMap/volume.
+
+\- Trạng thái: chưa triển khai hoặc kiểm thử trên cluster.
+
