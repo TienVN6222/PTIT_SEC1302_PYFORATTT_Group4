@@ -6,6 +6,8 @@
 
 
 
+\- Ngày: 2026-11-08.
+
 \- AI sử dụng: ChatGPT của OpenAI.
 
 \- Hỗ trợ: giải thích Namespace và YAML; gợi ý cấu hình;
@@ -21,6 +23,25 @@
 \- Thao tác tự thực hiện: nhập cấu hình vào repo và
 
 &#x20; kiểm tra nội dung trước khi commit.
+
+\- Trạng thái: chưa triển khai hoặc kiểm thử trên cluster.
+
+
+\## A2 — Deployment frontend-web
+
+
+
+\- Ngày: 2026-11-08.
+
+\- AI sử dụng: ChatGPT của OpenAI.
+
+\- Hỗ trợ: gợi ý và giải thích cấu hình Deployment,
+
+&#x20; Pod template, replica, label, selector và container.
+
+\- File được hỗ trợ: k8s/apps/10-frontend-deployment.yaml.
+
+\- Tự thực hiện: nhập cấu hình, đọc và kiểm tra thay đổi.
 
 \- Trạng thái: chưa triển khai hoặc kiểm thử trên cluster.
 

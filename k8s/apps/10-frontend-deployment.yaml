@@ -1,0 +1,21 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend-web
+  namespace: frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: frontend-web
+  template:
+    metadata:
+      labels:
+        app: frontend-web
+        serving: "true"
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.30.6-alpine
+          ports:
+            - containerPort: 80
