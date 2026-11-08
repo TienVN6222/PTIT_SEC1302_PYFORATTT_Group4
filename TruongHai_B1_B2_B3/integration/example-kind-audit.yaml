@@ -1,0 +1,33 @@
+# REFERENCE for teammate A1; review/merge, not a replacement for their Kind config.
+# This cluster is not network-ready until A1 installs a compatible Calico CNI.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: security-lab
+networking:
+  disableDefaultCNI: true
+  podSubnet: "192.168.0.0/16"  # Must match Calico's configured IP pool.
+nodes:
+  - role: control-plane
+    kubeadmConfigPatches:
+      - |
+        kind: ClusterConfiguration
+        apiServer:
+          extraArgs:
+            audit-log-path: /var/log/kubernetes/kube-apiserver-audit.log
+            audit-policy-file: /etc/kubernetes/policies/audit-policy.yaml
+          extraVolumes:
+            - name: audit-policies
+              hostPath: /etc/kubernetes/policies
+              mountPath: /etc/kubernetes/policies
+              readOnly: true
+              pathType: DirectoryOrCreate
+            - name: audit-logs
+              hostPath: /var/log/kubernetes
+              mountPath: /var/log/kubernetes
+              readOnly: false
+              pathType: DirectoryOrCreate
+    extraMounts:
+      - hostPath: ./integration/audit-policy.yaml
+        containerPath: /etc/kubernetes/policies/audit-policy.yaml
+        readOnly: true
+  - role: worker

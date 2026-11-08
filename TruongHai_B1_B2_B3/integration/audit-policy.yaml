@@ -1,0 +1,12 @@
+# For an isolated Kind lab only. This file covers B1/B2/B3 (not B4 or B5).
+# Metadata level records username, requestURI, target, response status, stage.
+# It deliberately does not capture Secret or request bodies.
+apiVersion: audit.k8s.io/v1
+kind: Policy
+rules:
+  - level: Metadata
+    resources:
+      - group: ""
+        resources: ["pods/exec", "pods"]
+    omitStages: ["RequestReceived"]
+  - level: None

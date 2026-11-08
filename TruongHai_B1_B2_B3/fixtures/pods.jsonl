@@ -1,0 +1,5 @@
+{"type":"ADDED","object":{"metadata":{"namespace":"backend","name":"normal-api","uid":"pod-safe-1"},"spec":{"containers":[{"name":"api","securityContext":{"privileged":false}}]}}}
+{"type":"ADDED","object":{"metadata":{"namespace":"backend","name":"privileged-demo","uid":"pod-unsafe-1"},"spec":{"containers":[{"name":"shell","securityContext":{"privileged":true}}]}}}
+{"type":"MODIFIED","object":{"metadata":{"namespace":"backend","name":"privileged-demo","uid":"pod-unsafe-1"},"spec":{"containers":[{"name":"shell","securityContext":{"privileged":true}}]}}}
+{"type":"ADDED","object":{"metadata":{"namespace":"frontend","name":"hostpath-demo","uid":"pod-unsafe-2"},"spec":{"containers":[{"name":"web"}],"volumes":[{"name":"sensitive","hostPath":{"path":"/etc/kubernetes"}}]}}}
+{"type":"ADDED","object":{"metadata":{"namespace":"backend","name":"almost-similar","uid":"pod-safe-2"},"spec":{"containers":[{"name":"safe"}],"volumes":[{"name":"safe","hostPath":{"path":"/etc-backup"}}]}}}

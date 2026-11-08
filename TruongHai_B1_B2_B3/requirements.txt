@@ -1,0 +1,2 @@
+# Only required for --mode live; replay and unit tests are stdlib-only.
+kubernetes>=30,<40

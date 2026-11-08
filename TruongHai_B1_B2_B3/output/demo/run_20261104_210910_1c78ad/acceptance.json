@@ -1,0 +1,21 @@
+{
+  "mode": "OFFLINE_SIMULATION",
+  "event_source": "run_demo.py: make_pod() and make_audit_exec()",
+  "counts": {
+    "pod_events": 4,
+    "audit_events": 3,
+    "k8s_events": 0,
+    "events_written": 7,
+    "alerts": 3,
+    "b2_alerts": 2,
+    "b3_alerts": 1
+  },
+  "checks": {
+    "received_all_seven_events": true,
+    "wrote_seven_event_records": true,
+    "identified_two_b2_violations": true,
+    "identified_one_b3_violation": true,
+    "no_duplicate_alert": true
+  },
+  "passed": true
+}

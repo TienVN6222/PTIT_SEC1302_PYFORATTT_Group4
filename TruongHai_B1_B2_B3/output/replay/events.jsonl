@@ -1,0 +1,9 @@
+{"event_type": "ADDED", "execution_mode": "REPLAY", "namespace": "backend", "observed_at": "2026-11-04T21:06:28Z", "pod": "normal-api", "pod_uid": "pod-safe-1", "source": "K8S_POD_WATCH"}
+{"event_type": "ADDED", "execution_mode": "REPLAY", "namespace": "backend", "observed_at": "2026-11-04T21:06:28Z", "pod": "privileged-demo", "pod_uid": "pod-unsafe-1", "source": "K8S_POD_WATCH"}
+{"event_type": "MODIFIED", "execution_mode": "REPLAY", "namespace": "backend", "observed_at": "2026-11-04T21:06:28Z", "pod": "privileged-demo", "pod_uid": "pod-unsafe-1", "source": "K8S_POD_WATCH"}
+{"event_type": "ADDED", "execution_mode": "REPLAY", "namespace": "frontend", "observed_at": "2026-11-04T21:06:28Z", "pod": "hostpath-demo", "pod_uid": "pod-unsafe-2", "source": "K8S_POD_WATCH"}
+{"event_type": "ADDED", "execution_mode": "REPLAY", "namespace": "backend", "observed_at": "2026-11-04T21:06:28Z", "pod": "almost-similar", "pod_uid": "pod-safe-2", "source": "K8S_POD_WATCH"}
+{"actor": "student-lab", "audit_id": "audit-101", "event_type": "EXEC_API_REQUEST", "execution_mode": "REPLAY", "http_status": 101, "namespace": "backend", "observed_at": "2026-11-05T00:00:00Z", "pod": "backend-api", "source": "K8S_API_AUDIT"}
+{"actor": "denied-user", "audit_id": "audit-102", "event_type": "EXEC_API_REQUEST", "execution_mode": "REPLAY", "http_status": 403, "namespace": "backend", "observed_at": "2026-11-05T00:01:00Z", "pod": "backend-api", "source": "K8S_API_AUDIT"}
+{"actor": "student-lab", "audit_id": "audit-103", "event_type": "EXEC_API_REQUEST", "execution_mode": "REPLAY", "http_status": 101, "namespace": "frontend", "observed_at": "2026-11-05T00:02:00Z", "pod": "frontend-api", "source": "K8S_API_AUDIT"}
+{"actor": "student-lab", "audit_id": "audit-104", "event_type": "EXEC_API_REQUEST", "execution_mode": "REPLAY", "http_status": 101, "namespace": "backend", "observed_at": "2026-11-05T00:03:00Z", "pod": "backend-api", "source": "K8S_API_AUDIT"}
