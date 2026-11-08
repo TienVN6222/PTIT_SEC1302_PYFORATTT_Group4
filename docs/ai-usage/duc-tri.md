@@ -88,3 +88,23 @@
 
 \- Trạng thái: chưa triển khai hoặc kiểm thử trên cluster.
 
+## A2 — Ứng dụng HTTP mẫu backend-internal
+
+
+
+\- Ngày: 2026-11-08.
+
+\- AI sử dụng: ChatGPT của OpenAI.
+
+\- Hỗ trợ: hướng dẫn tái sử dụng manifest và giải thích
+
+&#x20; quan hệ giữa tên ConfigMap, volume và các tham chiếu.
+
+\- File được hỗ trợ: k8s/apps/30-backend-internal.yaml.
+
+\- Tự thực hiện: sao chép manifest, đổi tên và nội dung,
+
+&#x20; đối chiếu selector, namespace và tham chiếu ConfigMap.
+
+\- Trạng thái: chưa triển khai hoặc kiểm thử trên cluster.
+
