@@ -68,3 +68,19 @@
 
 &#x20; hoặc xác nhận cách ly Pod thật.
 
+## Mốc 4: đọc Pod và xem trước bằng mock
+
+
+
+\- AI: ChatGPT (OpenAI), soạn run\_kubectl, preview\_quarantine
+
+&#x20; và phần thử nghiệm; giải thích subprocess và tham số runner.
+
+\- Tôi chạy trên Windows bằng Python 3.13.17.
+
+\- Kết quả: Dry-run checks: PASS; import chỉ hiện Import OK.
+
+\- Mock xác nhận yêu cầu đọc đúng Pod và không yêu cầu cập nhật.
+
+\- Chưa gọi kubectl thật hoặc kiểm thử cluster.
+

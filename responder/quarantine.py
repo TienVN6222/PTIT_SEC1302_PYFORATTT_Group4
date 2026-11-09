@@ -1,4 +1,5 @@
 import json
+import subprocess
 def quarantine_labels(labels):
     result = labels.copy()
     result["quarantine"] = "true"
@@ -40,6 +41,70 @@ def build_patch(plan):
             "value": plan["labels_after"].copy(),
         },
     ]
+def run_kubectl(arguments, context):
+    if not context:
+        raise ValueError("A Kubernetes context is required")
+
+    command = [
+        "kubectl",
+        "--context", context,
+        "--request-timeout=10s",
+    ] + arguments
+
+    try:
+        completed = subprocess.run(
+            command,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=20,
+        )
+    except FileNotFoundError as exc:
+        raise RuntimeError("kubectl was not found") from exc
+    except subprocess.TimeoutExpired as exc:
+        raise TimeoutError(
+            "kubectl timed out; verify the cluster state"
+        ) from exc
+
+    if completed.returncode != 0:
+        raise RuntimeError(
+            completed.stderr.strip()
+            or completed.stdout.strip()
+            or "kubectl failed"
+        )
+
+    return completed.stdout
+
+def preview_quarantine(namespace, pod_name, context, runner=run_kubectl):
+    if namespace not in ("frontend", "backend"):
+        raise ValueError("Only frontend/backend are supported in this lab")
+
+    if not pod_name or pod_name.startswith("-"):
+        raise ValueError("A valid Pod name is required")
+
+    if not context:
+        raise ValueError("A Kubernetes context is required")
+
+    arguments = [
+        "get", "pod", pod_name,
+        "-n", namespace,
+        "-o", "json",
+    ]
+
+    pod = json.loads(runner(arguments, context))
+    plan = build_plan(pod)
+
+    if plan["namespace"] != namespace or plan["pod"] != pod_name:
+        raise ValueError(
+            "The returned Pod does not match the requested Pod"
+        )
+
+    return {
+        "execution_mode": "dry_run",
+        "plan": plan,
+        "patch": build_patch(plan),
+    }
 if __name__ == "__main__":
     original_labels = {
         "app": "backend-api",
@@ -113,3 +178,32 @@ if __name__ == "__main__":
     assert sample_pod["metadata"]["labels"]["serving"] == "true"
 
     print("JSON Patch checks: PASS")
+    mock_calls = []
+
+    def fake_runner(arguments, context):
+        mock_calls.append(arguments)
+        assert context == "kind-pyattt"
+        return json.dumps(sample_pod)
+
+    preview = preview_quarantine(
+        "backend",
+        "backend-api-demo",
+        "kind-pyattt",
+        runner=fake_runner,
+    )
+
+    assert mock_calls == [
+        [
+            "get", "pod", "backend-api-demo",
+            "-n", "backend",
+            "-o", "json",
+        ]
+    ]
+
+    assert preview["execution_mode"] == "dry_run"
+    assert preview["patch"][2]["value"]["serving"] == "false"
+    assert sample_pod["metadata"]["labels"]["serving"] == "true"
+
+    print("OFFLINE MOCK: no kubectl command was executed")
+    print(json.dumps(preview, indent=2))
+    print("Dry-run checks: PASS")
