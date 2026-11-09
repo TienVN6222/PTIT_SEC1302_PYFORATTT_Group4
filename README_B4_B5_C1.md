@@ -6,9 +6,9 @@ Phần việc này gồm **2 rule phát hiện** và **1 hàm đánh giá rủi 
 
 | File | Công dụng |
 | --- | --- |
-| `engine/b4.py` | **B4**: phát hiện xóa hoặc một số thay đổi nới lỏng `NetworkPolicy`. |
-| `engine/b5.py` | **B5**: phát hiện ServiceAccount không có trong allowlist đọc Secret/ConfigMap nhạy cảm nhiều lần. |
-| `engine/c1.py` | **C1**: tính điểm 0-100, phân loại `LOW`, `MEDIUM`, `HIGH`, `CRITICAL`; đề xuất phản ứng ở chế độ `DRY_RUN`. |
+| `code_rule&rate/b4.py` | **B4**: phát hiện xóa hoặc một số thay đổi nới lỏng `NetworkPolicy`. |
+| `code_rule&rate/b5.py` | **B5**: phát hiện ServiceAccount không có trong allowlist đọc Secret/ConfigMap nhạy cảm nhiều lần. |
+| `code_rule&rate/c1.py` | **C1**: tính điểm 0-100, phân loại `LOW`, `MEDIUM`, `HIGH`, `CRITICAL`; đề xuất phản ứng ở chế độ `DRY_RUN`. |
 
 ## Dữ liệu đầu vào và cách gọi
 
