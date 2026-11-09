@@ -51,11 +51,12 @@ if alert:
 
 ## Kiểm tra nhanh offline
 
-Đứng ở **thư mục gốc repository**, chạy:
+Đứng ở thư mục gốc repository, chạy:
 
 ```bash
-python3 -m py_compile engine/b4.py engine/b5.py engine/c1.py
-python3 -c "from engine.c1 import evaluate_threat; print(evaluate_threat({'rule_id':'B4','namespace':'backend','policy':'isolate-web','evidence':{'action':'DELETED','changes':['policy_deleted']}}))"
+python3 -m py_compile "code_rule&rate/b4.py" "code_rule&rate/b5.py" "code_rule&rate/c1.py"
+
+python3 -c "import runpy; f=runpy.run_path('code_rule&rate/c1.py')['evaluate_threat']; print(f({'rule_id':'B4','namespace':'backend','policy':'isolate-web','evidence':{'action':'DELETED','changes':['policy_deleted']}}))"
 ```
 
 ## Chú ý khi tích hợp
