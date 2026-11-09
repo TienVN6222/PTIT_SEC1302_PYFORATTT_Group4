@@ -1,6 +1,6 @@
 # B4, B5, C1 - Kubernetes Security Detection
 
-Phần việc này gồm **2 rule phát hiện** và **1 hàm đánh giá rủi ro**. Code Python cơ bản, có thể thử offline. **Không viết lại Watcher, không tự cách ly hay rollback.**
+Phần việc này gồm **2 rule phát hiện** và **1 hàm đánh giá rủi ro**.
 
 ## Các file
 
@@ -12,7 +12,7 @@ Phần việc này gồm **2 rule phát hiện** và **1 hàm đánh giá rủi 
 
 ## Dữ liệu đầu vào và cách gọi
 
-Watcher (do thành viên khác phụ trách) đưa dữ liệu JSON dạng `dict` cho các hàm:
+Watcher đưa dữ liệu JSON dạng `dict` cho các hàm:
 
 ```python
 from engine.b4 import detect_b4, detect_b4_audit_delete
@@ -38,11 +38,11 @@ if alert:
 - **B5** cần Audit Log `secrets`/`configmaps` với `stage=ResponseComplete`, thời gian, người thực hiện, namespace, verb, mã phản hồi. `history` phải được giữ giữa các lượt đọc.
 - **C1** nhận alert từ B2/B3/B4/B5, chỉ trả về JSON kết quả; người phụ trách Response quyết định xử lý thật.
 
-## Cấu hình cần đổi khi ghép vào lab
+## Cấu hình cần đổi trước khi ghép vào lab
 
 - Trong `b4.py`: `POLICIES_TO_WATCH` (tên NetworkPolicy bảo vệ).
 - Trong `b5.py`: `SENSITIVE`, `ALLOWED_ACCOUNTS`, và có thể chỉnh ngưỡng `limit=3`, `seconds=60`.
-- Trong `c1.py`: `BASE_SCORES` và các ngưỡng điểm; **đang là bản demo**, cần thống nhất với nhóm.
+- Trong `c1.py`: `BASE_SCORES` và các ngưỡng điểm; có thể thống nhất thay đổi sau.
 
 ## Kiểm tra nhanh offline
 
@@ -55,7 +55,7 @@ python3 -c "from engine.c1 import evaluate_threat; print(evaluate_threat({'rule_
 
 ## Chú ý khi tích hợp
 
-1. Giữ nguyên code B1/B2/B3 của nhóm. Người phụ trách Watcher chỉ thêm cách gọi B4/B5/C1.
+1. Giữ nguyên code B1/B2/B3. Watcher chỉ thêm cách gọi B4/B5/C1.
 2. Chuẩn hóa alert đầu ra theo `docs/SCHEMA.md` của nhóm; có thể đưa kết quả C1 vào trường `decision`.
 3. Đảm bảo Kubernetes Audit Policy có ghi metadata cho NetworkPolicy, Secret, ConfigMap. Không cần lấy **giá trị** Secret.
 4. B4 hiện phát hiện một số trường hợp nới lỏng rõ ràng, không thay thế bộ phân tích NetworkPolicy đầy đủ; network policies có tính cộng dồn nên cần test mạng khi demo.
