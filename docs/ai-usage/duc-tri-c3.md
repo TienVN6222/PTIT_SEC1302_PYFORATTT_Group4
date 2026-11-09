@@ -24,3 +24,25 @@
 
 &#x20; hoặc kiểm tra EndpointSlice trên Kubernetes.
 
+## Mốc 2: tạo kế hoạch cách ly từ dữ liệu Pod
+
+
+
+\- AI sử dụng: ChatGPT (OpenAI).
+
+\- AI hỗ trợ: soạn hàm build\_plan, dữ liệu Pod mẫu và các assert;
+
+&#x20; giải thích metadata, UID, resourceVersion, JSON và cơ chế import.
+
+\- Tôi thực hiện: thêm code, chạy kiểm tra bằng Python 3.13.17
+
+&#x20; trên Windows và kiểm tra import hai hàm.
+
+\- Kết quả: Pod plan checks: PASS; lệnh import chỉ hiện Import OK.
+
+\- Kế hoạch giữ thông tin nhận diện Pod, nhãn trước/sau và changed;
+
+&#x20; dữ liệu đầu vào không bị thay đổi.
+
+\- Phạm vi: kiểm tra offline, chưa gửi yêu cầu cập nhật tới Kubernetes.
+
