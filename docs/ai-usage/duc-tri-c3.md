@@ -84,3 +84,27 @@
 
 \- Chưa gọi kubectl thật hoặc kiểm thử cluster.
 
+## Mốc 5: thực thi cách ly nhãn, snapshot và lịch sử
+
+
+
+\- AI sử dụng: ChatGPT (OpenAI).
+
+\- AI hỗ trợ: soạn responder/quarantine\_action.py và
+
+&#x20; tests/test\_c3\_action.py; hướng dẫn luồng xử lý và kiểm thử.
+
+\- Tôi thực hiện: thêm hai file vào repo, chạy kiểm thử bằng
+
+&#x20; Python 3.13.17 trên Windows và kiểm tra import.
+
+\- Kết quả: 9/9 tests đạt; import chỉ hiện Import OK.
+
+\- Đã kiểm tra bằng API giả: dry-run, áp dụng patch, snapshot,
+
+&#x20; gọi lặp, lỗi, timeout và điều kiện UID/phiên bản.
+
+\- Các thử nghiệm dùng thư mục tạm; chưa cập nhật Pod thật
+
+&#x20; hoặc xác nhận EndpointSlice trên cluster.
+
