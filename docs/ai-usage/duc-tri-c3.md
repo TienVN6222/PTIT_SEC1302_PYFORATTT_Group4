@@ -46,3 +46,25 @@
 
 \- Phạm vi: kiểm tra offline, chưa gửi yêu cầu cập nhật tới Kubernetes.
 
+## Mốc 3: tạo JSON Patch có điều kiện kiểm tra
+
+
+
+\- AI sử dụng: ChatGPT (OpenAI).
+
+\- AI hỗ trợ: soạn hàm build\_patch, các assert và giải thích
+
+&#x20; JSON Patch, op/path/value, kiểm tra UID và resourceVersion.
+
+\- Tôi thực hiện: thêm code và chạy bằng Python 3.13.17 trên Windows.
+
+\- Kết quả: JSON Patch checks: PASS; import ba hàm chỉ hiện Import OK.
+
+\- Đã kiểm tra payload có đúng các thao tác, giữ nhãn app,
+
+&#x20; và trả danh sách rỗng khi không cần thay đổi nhãn.
+
+\- Phạm vi: kiểm tra offline; chưa gửi patch tới Kubernetes
+
+&#x20; hoặc xác nhận cách ly Pod thật.
+
