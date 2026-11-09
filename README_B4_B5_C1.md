@@ -15,9 +15,14 @@ Phần việc này gồm **2 rule phát hiện** và **1 hàm đánh giá rủi 
 Watcher đưa dữ liệu JSON dạng `dict` cho các hàm:
 
 ```python
-from engine.b4 import detect_b4, detect_b4_audit_delete
-from engine.b5 import detect_b5
-from engine.c1 import evaluate_threat
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path.cwd() / "code_rule&rate"))
+
+from b4 import detect_b4, detect_b4_audit_delete
+from b5 import detect_b5
+from c1 import evaluate_threat
 
 history = {}  # Tao 1 lan, giu suot luc Watcher chay
 
