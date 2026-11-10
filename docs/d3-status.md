@@ -3,6 +3,10 @@
 Mục tiêu là hiển thị dữ liệu thu thập được, cùng thời điểm và nguồn của từng
 loại. Watcher alerts không được dùng để suy ra Pod đang Running hay Ready.
 
+Đức Trí đã kiểm chứng dữ liệu thực từ VM và hiển thị trên Windows ngày
+10/11/2026: 9 Pod, 3 phép kiểm tra A2 PASS, lịch sử C3 live/succeeded.
+Chi tiết: [biên bản A2/C3/D3](duc-tri-live-verification.md).
+
 ## Chạy trên Windows
 
 Tại repo của Đức Trí, sau khi có mốc 1 và 2:
@@ -76,12 +80,19 @@ chứng và phân biệt LIVE/REPLAY. Ví dụ đầy đủ: `fixtures/duc-tri/c
 Không tự đổi timeout thành PASS cho kịch bản chặn mạng. Cần bằng chứng
 và đánh giá của phép kiểm tra D1 để kết luận; UI chỉ trình bày báo cáo.
 
+Báo cáo LIVE đã thử ngày 10/11 là kiểm tra HTTP thủ công của Đức Trí,
+`source_report=duc-tri-manual-a2-health`: frontend có phản hồi và hai backend
+trả đúng identity.json. Nó được ghi rõ trên UI là A2 manual, không phải
+bằng chứng D1/D2 của Khang hoặc phép kiểm tra cô lập bằng NetworkPolicy.
+
 ## Nối lịch sử khôi phục C4
 
 Module lịch sử đã hỗ trợ action/status tổng quát theo schema mốc 1. Tuy
 nhiên log C4 thực chưa được cung cấp: cần thống nhất tên trường với Tiến
 và đối chiếu file thật trước khi tuyên bố đã tích hợp lịch sử khôi phục.
 Không tạo bản ghi rollback thành công để thay cho việc kiểm chứng C4.
+Kết quả C3 đã được khôi phục bằng kubectl label thủ công; nhật ký C3 giữ
+thao tác quarantine trước đó, còn snapshot Pod mới thể hiện serving=true.
 
 ## Kiểm tra và giới hạn
 
@@ -93,8 +104,10 @@ Không tạo bản ghi rollback thành công để thay cho việc kiểm chứn
   kết nối còn đọc được. Tất cả giá trị được dựng bằng textContent trên UI.
 - Labels serving=false/quarantine=true và Pod Ready không chứng minh
   NetworkPolicy đã chặn traffic hoặc Service endpoints đã cập nhật.
-- Mã và demo offline có thể hoàn tất trước; nghiệm thu live A2/C3/D3 cần
-  VM, Service endpoints, dữ liệu D1 và C4 thật. Chưa ghi nhận nghiệm thu live.
+- A2/C3 đã kiểm chứng riêng trên VM và D3 đã hiển thị dữ liệu VM thật trên
+  Windows. Các hình chụp trong biên bản xác nhận nguồn và tuổi dữ liệu.
+- Tích hợp toàn nhóm còn cần C1 tự gọi C3, báo cáo D1 thật và log C4 thật;
+  không đồng nhất bài kiểm chứng riêng với toàn bộ chuỗi tự động.
 
 ## Tự giải thích code
 
