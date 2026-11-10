@@ -1,0 +1,2 @@
+{"observed_at":"2026-11-10T01:00:00Z","incident_id":"demo-c3-001","namespace":"backend","pod":"backend-api-demo","action":"quarantine_labels","status":"pending","execution_mode":"REPLAY"}
+{"observed_at":"2026-11-10T01:00:01Z","incident_id":"demo-c3-001","namespace":"backend","pod":"backend-api-demo","action":"quarantine_labels","status":"succeeded","execution_mode":"REPLAY"}
