@@ -27,7 +27,8 @@ spec:
     spec:
       containers:
         - name: web
-          image: nginx:1.30.6-alpine
+          image: nginx:alpine
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 80
           volumeMounts:
