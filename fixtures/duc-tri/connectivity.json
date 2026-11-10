@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0",
+  "execution_mode": "REPLAY",
+  "observed_at": "2026-11-10T00:59:00Z",
+  "checks": [
+    {"name":"frontend to backend-api Service","source":"frontend/frontend-web-demo","target":"backend-api.backend.svc.cluster.local:80","expected":"HTTP 200","observed":"HTTP 200","result":"PASS","checked_at":"2026-11-10T00:58:59Z","message":"Du lieu mau REPLAY truoc thoi diem doi nhan C3; chua chay tren cluster"},
+    {"name":"frontend to backend-internal Service","source":"frontend/frontend-web-demo","target":"backend-internal.backend.svc.cluster.local:80","expected":"Khong ket noi duoc theo kich ban D1","observed":"Timeout","result":"UNKNOWN","checked_at":"2026-11-10T00:59:00Z","message":"Timeout chua xac dinh nguyen nhan; khong tu suy ra NetworkPolicy da chan"}
+  ]
+}

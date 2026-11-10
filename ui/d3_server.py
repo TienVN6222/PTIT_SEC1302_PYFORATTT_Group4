@@ -12,6 +12,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from .incident_history import load_incidents
+from .cluster_status import load_snapshot
 
 
 LOGGER = logging.getLogger("duc-tri-d3")
@@ -35,32 +36,40 @@ def load_team_dashboard(watcher_root):
     return module
 
 
-def extend_page(page, fragment):
+def extend_page(page, fragment, status_fragment=""):
     """Insert D3 beside the existing sections; keep the team's HTML intact."""
     marker = '<footer class="foot">'
     if page.count(marker) != 1 or page.count("</body>") != 1:
         raise ValueError("Unsupported dashboard HTML; expected one footer and body")
-    page = page.replace(marker, fragment + "\n" + marker, 1)
-    return page.replace("</body>", '<script src="/d3/history.js" defer></script>\n</body>', 1)
+    page = page.replace(marker, status_fragment + "\n" + fragment + "\n" + marker, 1)
+    scripts = '<script src="/d3/history.js" defer></script>'
+    if status_fragment:
+        scripts += '\n<script src="/d3/status.js" defer></script>'
+    return page.replace("</body>", scripts + "\n</body>", 1)
 
 
 class D3Server(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = True
 
-    def __init__(self, address, handler, output_dir, incidents_path):
+    def __init__(self, address, handler, output_dir, incidents_path, pods_path=None, checks_path=None):
         self.output_dir = Path(output_dir).expanduser().resolve()
         self.incidents_path = Path(incidents_path).expanduser().resolve()
+        self.pods_path = Path(pods_path).expanduser().resolve() if pods_path is not None else None
+        self.checks_path = Path(checks_path).expanduser().resolve() if checks_path is not None else None
         super().__init__(address, handler)
 
 
-def create_server(watcher_root, output_dir, incidents_path, *, host="127.0.0.1", port=8082):
+def create_server(watcher_root, output_dir, incidents_path, *, host="127.0.0.1", port=8082,
+                  pods_path=None, checks_path=None):
     """Create a local server; no watcher process or Kubernetes command is run."""
     team = load_team_dashboard(watcher_root)
     page = (team.STATIC_DIR / "index.html").read_text(encoding="utf-8")
     fragment = (ASSETS / "d3_history.html").read_text(encoding="utf-8")
-    page_bytes = extend_page(page, fragment).encode("utf-8")
+    status_fragment = (ASSETS / "d3_status.html").read_text(encoding="utf-8")
+    page_bytes = extend_page(page, fragment, status_fragment).encode("utf-8")
     script_bytes = (ASSETS / "d3_history.js").read_bytes()
+    status_script = (ASSETS / "d3_status.js").read_bytes()
 
     class Handler(team.DashboardHandler):
         def do_GET(self):
@@ -69,6 +78,15 @@ def create_server(watcher_root, output_dir, incidents_path, *, host="127.0.0.1",
                 self._send(200, "text/html; charset=utf-8", page_bytes)
             elif route == "/d3/history.js":
                 self._send(200, "text/javascript; charset=utf-8", script_bytes)
+            elif route == "/d3/status.js":
+                self._send(200, "text/javascript; charset=utf-8", status_script)
+            elif route == "/api/status":
+                data = {
+                    "pods": load_snapshot(self.server.pods_path, "pods"),
+                    "connectivity": load_snapshot(self.server.checks_path, "checks"),
+                }
+                body = json.dumps(data, ensure_ascii=False).encode("utf-8")
+                self._send(200, "application/json; charset=utf-8", body)
             elif route == "/api/incidents":
                 try:
                     data = load_incidents(self.server.incidents_path)
@@ -83,14 +101,16 @@ def create_server(watcher_root, output_dir, incidents_path, *, host="127.0.0.1",
                 # /api/data, /api/health, POST rejection and headers stay upstream.
                 super().do_GET()
 
-    return D3Server((host, port), Handler, output_dir, incidents_path)
+    return D3Server((host, port), Handler, output_dir, incidents_path, pods_path, checks_path)
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Team dashboard plus D3 C3 history")
+    parser = argparse.ArgumentParser(description="Team dashboard plus D3 history, Pods and connectivity")
     parser.add_argument("--watcher-root", required=True, help="Team preview directory")
     parser.add_argument("--output-dir", required=True, help="Watcher events/alerts directory")
     parser.add_argument("--incidents", default="runtime/duc-tri/incidents.jsonl")
+    parser.add_argument("--pods", default="runtime/duc-tri/pods.json", help="Pod summary snapshot")
+    parser.add_argument("--checks", default="runtime/duc-tri/connectivity.json", help="Connectivity report")
     parser.add_argument("--host", choices=("127.0.0.1", "localhost"), default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8082)
     args = parser.parse_args()
@@ -100,13 +120,15 @@ def main():
     try:
         server = create_server(
             args.watcher_root, args.output_dir, args.incidents,
-            host=args.host, port=args.port,
+            host=args.host, port=args.port, pods_path=args.pods, checks_path=args.checks,
         )
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     print("D3 dashboard: http://{}:{}".format(args.host, args.port), flush=True)
     print("Watcher output: {}".format(server.output_dir), flush=True)
     print("C3 history: {}".format(server.incidents_path), flush=True)
+    print("Pod snapshot: {}".format(server.pods_path), flush=True)
+    print("Connectivity report: {}".format(server.checks_path), flush=True)
     print("Read-only; history modes are shown separately. Ctrl+C stops the server.", flush=True)
     try:
         server.serve_forever(poll_interval=0.5)

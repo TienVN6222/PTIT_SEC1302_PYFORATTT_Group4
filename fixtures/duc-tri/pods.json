@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "execution_mode": "REPLAY",
+  "observed_at": "2026-11-10T01:00:02Z",
+  "context": "REPLAY_SAMPLE",
+  "namespaces": ["frontend", "backend"],
+  "pods": [
+    {"namespace":"frontend","pod":"frontend-web-demo","pod_uid":"replay-fe","phase":"Running","ready":"1/1","pod_ready":true,"serving":"true","quarantine":null},
+    {"namespace":"backend","pod":"backend-api-demo","pod_uid":"replay-api","phase":"Running","ready":"1/1","pod_ready":true,"serving":"false","quarantine":"true"},
+    {"namespace":"backend","pod":"backend-internal-demo","pod_uid":"replay-internal","phase":"Pending","ready":"0/1","pod_ready":false,"serving":"true","quarantine":null}
+  ],
+  "errors": []
+}

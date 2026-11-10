@@ -9,6 +9,7 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from ui.d3_server import create_server
+from ui.cluster_status import save_snapshot
 
 
 FAKE_TEAM = '''from pathlib import Path
@@ -101,7 +102,7 @@ class D3DashboardTests(unittest.TestCase):
         self.assertEqual(self.get_json("/api/data")["mode"], "REPLAY")
 
     def test_unreadable_history_returns_error_not_empty_success(self):
-        with patch("ui.d3_server.load_incidents", side_effect=PermissionError("denied")):
+        with self.assertLogs("duc-tri-d3", level="WARNING"), patch("ui.d3_server.load_incidents", side_effect=PermissionError("denied")):
             with self.assertRaises(HTTPError) as caught:
                 self.get_json("/api/incidents")
         self.assertEqual(caught.exception.code, 500)
@@ -122,6 +123,40 @@ class D3DashboardTests(unittest.TestCase):
             urlopen(request, timeout=3)
         self.assertEqual(caught.exception.code, 405)
         caught.exception.close()
+
+    def test_status_without_configuration_is_explicit(self):
+        result = self.get_json("/api/status")
+        self.assertFalse(result["pods"]["configured"])
+        self.assertFalse(result["connectivity"]["configured"])
+        self.assertIsNone(result["pods"]["data"])
+
+    def test_status_sources_have_independent_modes(self):
+        root = Path(self.temporary.name)
+        pods_path, checks_path = root / "pods.json", root / "checks.json"
+        pods = {
+            "schema_version": "1.0", "execution_mode": "LIVE",
+            "observed_at": "2026-11-10T01:00:00Z", "namespaces": [], "pods": [], "errors": [],
+        }
+        checks = {"schema_version": "1.0", "execution_mode": "REPLAY", "observed_at": "2026-11-10T01:00:00Z", "checks": []}
+        save_snapshot(pods_path, pods)
+        save_snapshot(checks_path, checks)
+        self.server.pods_path = pods_path
+        self.server.checks_path = checks_path
+        result = self.get_json("/api/status")
+        self.assertEqual(result["pods"]["data"]["execution_mode"], "LIVE")
+        self.assertEqual(result["connectivity"]["data"]["execution_mode"], "REPLAY")
+
+    def test_invalid_pod_report_does_not_hide_valid_checks(self):
+        root = Path(self.temporary.name)
+        pods_path, checks_path = root / "pods.json", root / "checks.json"
+        pods_path.write_text("{incomplete", encoding="utf-8")
+        checks = {"schema_version": "1.0", "execution_mode": "REPLAY", "observed_at": "2026-11-10T01:00:00Z", "checks": []}
+        save_snapshot(checks_path, checks)
+        self.server.pods_path = pods_path
+        self.server.checks_path = checks_path
+        result = self.get_json("/api/status")
+        self.assertIsNotNone(result["pods"]["error"])
+        self.assertEqual(result["connectivity"]["data"]["checks"], [])
 
 
 if __name__ == "__main__":

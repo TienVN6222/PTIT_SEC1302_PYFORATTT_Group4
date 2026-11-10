@@ -1,4 +1,8 @@
-# D3 — lịch sử xử lý C3 trên dashboard chung
+# D3 — lịch sử C3, trạng thái Pod và kết quả kết nối trên dashboard chung
+
+Mốc 3 bổ sung hai bảng Pod và kết nối. Hướng dẫn, schema đầu vào và lệnh
+thu thập Pod thực: [d3-status.md](d3-status.md). Các lệnh demo bên dưới
+minh họa riêng phần lịch sử; dùng hướng dẫn mốc 3 để nạp đủ ba nguồn demo.
 
 ## Nguồn và phần đóng góp
 
@@ -51,8 +55,9 @@ coi là thao tác thực. Chế độ của watcher và chế độ lịch sử 
 - Không có tệp, tệp rỗng, dòng lỗi và lỗi đọc tệp là các trạng thái riêng.
 - Nút làm mới và khoảng thời gian làm mới dùng chung với giao diện gốc.
 - Dashboard này không tạo lịch sử mẫu, không tự gọi C3, không gọi kubectl.
-- Chưa bổ sung bảng trạng thái Pod hiện tại và kết quả kiểm tra kết nối.
-  Chưa xác nhận D3 hay A2/C3 hoạt động live trên VM.
+- Mốc 3 đã bổ sung bảng Pod theo snapshot và kết quả kết nối theo báo cáo.
+  Các bảng hiển thị riêng nguồn và thời điểm. Chưa xác nhận D3 hay A2/C3
+  hoạt động live trên VM; chưa đối chiếu schema đầu ra D1/C4 thực của nhóm.
 
 ## Giải thích phần code
 

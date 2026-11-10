@@ -1,0 +1,13 @@
+  <section class="section" aria-labelledby="d3PodsTitle">
+    <div class="section-head"><h2 id="d3PodsTitle">Trạng thái Pod</h2><span class="section-note">Ảnh chụp tại thời điểm thu thập</span></div>
+    <p class="meta" id="d3PodsMeta" aria-live="polite">Đang đọc dữ liệu Pod...</p>
+    <p class="small">serving và quarantine là nhãn Pod. Các nhãn này không tự chứng minh Pod đã bị chặn mạng.</p>
+    <div class="panel table-wrap"><table><thead><tr><th>Namespace</th><th>Pod</th><th>Phase</th><th>Container Ready</th><th>Pod Ready</th><th>serving</th><th>quarantine</th></tr></thead><tbody id="d3PodsBody"><tr><td colspan="7" class="empty">Đang chờ dữ liệu...</td></tr></tbody></table></div>
+    <p class="small" id="d3PodsErrors"></p>
+  </section>
+  <section class="section" aria-labelledby="d3ChecksTitle">
+    <div class="section-head"><h2 id="d3ChecksTitle">Kết quả kiểm tra kết nối</h2><span class="section-note">Đọc báo cáo kiểm tra</span></div>
+    <p class="meta" id="d3ChecksMeta" aria-live="polite">Đang đọc báo cáo kết nối...</p>
+    <p class="small">PASS/FAIL/UNKNOWN lấy từ báo cáo. Timeout được trình bày cùng bằng chứng; không tự kết luận nguyên nhân do NetworkPolicy.</p>
+    <div class="panel table-wrap"><table><thead><tr><th>Thời điểm kiểm tra</th><th>Phép kiểm tra</th><th>Nguồn</th><th>Đích</th><th>Mong đợi</th><th>Quan sát</th><th>Kết quả</th><th>Chi tiết</th></tr></thead><tbody id="d3ChecksBody"><tr><td colspan="8" class="empty">Đang chờ dữ liệu...</td></tr></tbody></table></div>
+  </section>
