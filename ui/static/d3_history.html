@@ -1,0 +1,23 @@
+  <section class="section" id="d3History" aria-labelledby="d3Title">
+    <div class="section-head">
+      <h2 id="d3Title">Lịch sử xử lý C3 · Đức Trí</h2>
+      <div class="filters">
+        <label class="small" for="d3View">Hiển thị</label>
+        <select id="d3View">
+          <option value="latest">Trạng thái cuối mỗi hành động</option>
+          <option value="all">Toàn bộ bản ghi</option>
+        </select>
+      </div>
+    </div>
+    <div class="meta" id="d3Summary" aria-live="polite">Đang đọc lịch sử C3...</div>
+    <div class="meta" id="d3Modes">Nguồn lịch sử: đang chờ</div>
+    <p class="small">Trạng thái được ghi trong nhật ký, không phải trạng thái hiện tại của cluster.
+      Với C3, succeeded cho biết API chấp nhận đổi nhãn; cần kiểm tra Service endpoints riêng.</p>
+    <div class="panel table-wrap">
+      <table>
+        <thead><tr><th>Thời gian</th><th>Incident</th><th>Namespace / Pod</th><th>Hành động</th><th>Trạng thái ghi nhận</th><th>Chế độ</th><th>Chi tiết</th></tr></thead>
+        <tbody id="d3HistoryBody"><tr><td colspan="7" class="empty">Đang chờ dữ liệu...</td></tr></tbody>
+      </table>
+    </div>
+    <p class="small" id="d3ReadStatus" aria-live="polite">Tối đa 300 dòng hợp lệ gần nhất.</p>
+  </section>
