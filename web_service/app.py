@@ -1,12 +1,16 @@
+import json
 import os
 import subprocess
+from datetime import datetime, timezone
 from ipaddress import IPv4Address
+from threading import Lock
 
 from flask import Flask, jsonify, request
 
 app = Flask(__name__)
 
 LAB_IP = IPv4Address("127.0.0.1")
+LOG_LOCK = Lock()
 
 
 @app.get("/health")
@@ -51,3 +55,22 @@ def ping():
         return jsonify(error="ping process failed"), 503
 
     return jsonify(ip=str(target), reachable=(result.returncode == 0))
+
+
+@app.after_request
+def log_ping_request(response):
+    if request.path != "/api/ping":
+        return response
+
+    raw_input = request.args.get("ip")
+    event = {
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "source_ip": request.remote_addr,
+        "endpoint": request.path,
+        "input": raw_input[:160] if raw_input is not None else None,
+        "status_code": response.status_code,
+    }
+    # Keep lines intact when several requests finish at the same time.
+    with LOG_LOCK:
+        print(json.dumps(event), flush=True)
+    return response
