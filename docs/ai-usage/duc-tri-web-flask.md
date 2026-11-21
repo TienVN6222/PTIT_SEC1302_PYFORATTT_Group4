@@ -9,3 +9,6 @@
 
 - Mốc 3: hỗ trợ ghi một dòng JSON ra stdout cho mỗi request đến `/api/ping` với `timestamp`, `source_ip`, `endpoint`, `input` và `status_code`. Đầu vào thiếu được ghi là `null`; tối đa 160 ký tự được lưu.
 - Kiểm thử bằng Codex trên Windows: gửi request HTTP thật, đọc lại 5 dòng JSON và đối chiếu mã 200, 400 và 403 với phản hồi tương ứng. `/health` vẫn trả 200.
+
+- Mốc 4: hỗ trợ chuẩn bị Dockerfile, `.dockerignore`, bổ sung Waitress và viết hướng dẫn build, chạy và xem log container.
+- Kiểm thử bằng Codex: chạy Flask qua Waitress trên Windows. `/health` và ping nội bộ trả HTTP 200, IP sai trả 400, hai dòng JSON khớp với phản hồi. Chưa build hoặc chạy image vì chưa tìm thấy lệnh Docker trong môi trường kiểm tra.
