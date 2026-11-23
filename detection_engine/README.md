@@ -16,8 +16,6 @@
 
 ```text
 PTIT_SEC1302_PYFORATTT_Group4/
-├── web_service/
-│   └── app.py
 ├── detection_engine/
 │   ├── rules.py
 │   ├── README.md
