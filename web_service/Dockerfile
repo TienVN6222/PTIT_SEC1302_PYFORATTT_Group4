@@ -9,6 +9,7 @@ COPY requirements.txt .
 RUN python -m pip install --no-cache-dir -r requirements.txt
 COPY app.py .
 
-USER 10001:10001
+RUN useradd --uid 10001 --create-home labuser
+USER labuser
 EXPOSE 5000
 CMD ["waitress-serve", "--listen=0.0.0.0:5000", "app:app"]

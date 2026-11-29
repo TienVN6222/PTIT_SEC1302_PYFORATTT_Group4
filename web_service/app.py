@@ -4,6 +4,7 @@ import subprocess
 from datetime import datetime, timezone
 from ipaddress import IPv4Address
 from threading import Lock
+from uuid import uuid4
 
 from flask import Flask, jsonify, request
 
@@ -57,20 +58,36 @@ def ping():
     return jsonify(ip=str(target), reachable=(result.returncode == 0))
 
 
-@app.after_request
-def log_ping_request(response):
-    if request.path != "/api/ping":
-        return response
+@app.post("/api/lab/simulate")
+def simulate_event():
+    if os.environ.get("PING_LAB_SIMULATE") != "1":
+        return jsonify(error="simulation is disabled"), 404
 
-    raw_input = request.args.get("ip")
+    simulation = {
+        "event_type": "command_injection_simulation",
+        "simulated": True,
+        "event_id": uuid4().hex,
+    }
+    write_request_log(200, **simulation)
+    return jsonify(simulation), 200
+
+
+def write_request_log(status_code, raw_input=None, **details):
     event = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "source_ip": request.remote_addr,
         "endpoint": request.path,
         "input": raw_input[:160] if raw_input is not None else None,
-        "status_code": response.status_code,
+        "status_code": status_code,
+        **details,
     }
     # Keep lines intact when several requests finish at the same time.
     with LOG_LOCK:
         print(json.dumps(event), flush=True)
+
+
+@app.after_request
+def log_ping_request(response):
+    if request.path == "/api/ping":
+        write_request_log(response.status_code, request.args.get("ip"))
     return response
