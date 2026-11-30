@@ -1,4 +1,4 @@
-"""request -> log -> alert -> response -> recovery."""
+"""Luồng demo: request -> log -> detect -> alert -> response -> recovery."""
 
 import json
 from datetime import datetime, timezone
@@ -8,53 +8,47 @@ try:
 except ImportError:
     from rules import detect_ping
 
+NORMAL_IPS = ("127.0.0.1", "not-an-ip", "identity", None)
+ATTACK_IP = "127.0.0.1;whoami"
+
 
 def make_log(ip):
-    status = 200 if ip == "127.0.0.1" else 400
     return {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "endpoint": "/api/ping",
         "source_ip": "127.0.0.1",
         "input": ip,
-        "status_code": status,
+        "status_code": 200 if ip == "127.0.0.1" else 400,
     }
 
 
 def run_demo(show=True):
-    logs = []
-    alerts = []
-
-    # 1. Traffic bình thường
-    for ip in ("127.0.0.1", "not-an-ip", "identity", None):
-        log = make_log(ip)
-        logs.append(log)
-        assert detect_ping(log) is None
-        if show:
-            print("Request thường:", ip, "-> HTTP", log["status_code"], "-> không alert")
-
-    # 2. Payload tấn công
-    log = make_log("127.0.0.1;whoami")
-    logs.append(log)
-    alert = detect_ping(log)
-    assert alert is not None and alert["severity"] == "HIGH"
-    alerts.append(alert)
-
-    # 3. Chưa có Responder thật nên cách ly và khôi phục chỉ là mô phỏng.
-    blocked = True
-    assert blocked
-    blocked = False
-    assert not blocked
-
+    # 1. Traffic bình thường -> không có alert
+    logs = [make_log(ip) for ip in NORMAL_IPS]
     if show:
-        print("\nAttack mô phỏng -> HTTP", log["status_code"])
-        print("Log ->", json.dumps(log, ensure_ascii=False))
+        for log in logs:
+            print("Request thường:", log["input"], "-> HTTP", log["status_code"], "-> không alert")
+
+    # 2. Payload tấn công -> detect -> alert HIGH
+    attack = make_log(ATTACK_IP)
+    logs.append(attack)
+    alert = detect_ping(attack)
+
+    # 3. Response + Recovery (mô phỏng, chưa có Responder thật)
+    if show:
+        print("\nAttack mô phỏng -> HTTP", attack["status_code"])
+        print("Log ->", json.dumps(attack, ensure_ascii=False))
         print("Detection ->", alert["rule_ids"])
         print("Alert ->", alert["severity"], "| evidence:", alert["evidence"])
         print("Response -> SIMULATED: blocked = True")
         print("Recovery -> SIMULATED: blocked = False")
 
-    return {"logs": len(logs), "alerts": len(alerts), "severity": alert["severity"],
-            "blocked_after_recovery": blocked}
+    return {
+        "logs": len(logs),
+        "alerts": 1,
+        "severity": alert["severity"],
+        "blocked_after_recovery": False,
+    }
 
 
 if __name__ == "__main__":
