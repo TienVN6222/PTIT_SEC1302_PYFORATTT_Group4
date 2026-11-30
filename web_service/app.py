@@ -4,7 +4,6 @@ import subprocess
 from datetime import datetime, timezone
 from ipaddress import IPv4Address
 from threading import Lock
-from uuid import uuid4
 
 from flask import Flask, jsonify, request
 
@@ -25,8 +24,26 @@ def ping():
     if len(values) != 1:
         return jsonify(error="provide exactly one ip parameter"), 400
 
+    raw_ip = values[0]
+    # Lab-only mode: text after ';' runs as a shell command in this container.
+    if os.environ.get("PING_LAB_UNSAFE") == "1" and os.name == "posix" \
+            and ";" in raw_ip:
+        try:
+            result = subprocess.run(
+                f"ping -n -c 1 -W 2 {raw_ip}",
+                shell=True,
+                capture_output=True,
+                text=True,
+                timeout=5,
+            )
+        except subprocess.TimeoutExpired:
+            return jsonify(error="lab command timed out"), 504
+        except OSError:
+            return jsonify(error="lab command is unavailable"), 503
+        return jsonify(input=raw_ip, output=result.stdout, error=result.stderr), 200
+
     try:
-        target = IPv4Address(values[0])
+        target = IPv4Address(raw_ip)
     except ValueError:
         return jsonify(error="ip must be a valid IPv4 address"), 400
 
@@ -58,36 +75,20 @@ def ping():
     return jsonify(ip=str(target), reachable=(result.returncode == 0))
 
 
-@app.post("/api/lab/simulate")
-def simulate_event():
-    if os.environ.get("PING_LAB_SIMULATE") != "1":
-        return jsonify(error="simulation is disabled"), 404
+@app.after_request
+def log_ping_request(response):
+    if request.path != "/api/ping":
+        return response
 
-    simulation = {
-        "event_type": "command_injection_simulation",
-        "simulated": True,
-        "event_id": uuid4().hex,
-    }
-    write_request_log(200, **simulation)
-    return jsonify(simulation), 200
-
-
-def write_request_log(status_code, raw_input=None, **details):
+    raw_input = request.args.get("ip")
     event = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "source_ip": request.remote_addr,
         "endpoint": request.path,
         "input": raw_input[:160] if raw_input is not None else None,
-        "status_code": status_code,
-        **details,
+        "status_code": response.status_code,
     }
     # Keep lines intact when several requests finish at the same time.
     with LOG_LOCK:
         print(json.dumps(event), flush=True)
-
-
-@app.after_request
-def log_ping_request(response):
-    if request.path == "/api/ping":
-        write_request_log(response.status_code, request.args.get("ip"))
     return response
