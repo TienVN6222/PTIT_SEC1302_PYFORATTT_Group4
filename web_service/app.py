@@ -25,23 +25,32 @@ def ping():
         return jsonify(error="provide exactly one ip parameter"), 400
 
     raw_ip = values[0]
-    # Lab-only mode: text after ';' runs as a shell command in this container.
-    if os.environ.get("PING_LAB_UNSAFE") == "1" and os.name == "posix" \
-            and ";" in raw_ip:
-        try:
-            result = subprocess.run(
-                f"ping -n -c 1 -W 2 {raw_ip}",
-                shell=True,
-                capture_output=True,
-                text=True,
-                timeout=5,
-            )
-        except subprocess.TimeoutExpired:
-            return jsonify(error="lab command timed out"), 504
-        except OSError:
-            return jsonify(error="lab command is unavailable"), 503
-        return jsonify(input=raw_ip, output=result.stdout, error=result.stderr), 200
 
+    # Lab-only: an input with ';' is run as a shell command (command injection
+    # demo). Always on in this lab; never deploy with a port open to the network.
+    if os.name == "posix" and ";" in raw_ip:
+        return run_lab_command(raw_ip)
+
+    return run_safe_ping(raw_ip)
+
+
+def run_lab_command(raw_ip):
+    try:
+        result = subprocess.run(
+            f"ping -n -c 1 -W 2 {raw_ip}",
+            shell=True,
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+    except subprocess.TimeoutExpired:
+        return jsonify(error="lab command timed out"), 504
+    except OSError:
+        return jsonify(error="lab command is unavailable"), 503
+    return jsonify(input=raw_ip, output=result.stdout, error=result.stderr), 200
+
+
+def run_safe_ping(raw_ip):
     try:
         target = IPv4Address(raw_ip)
     except ValueError:
