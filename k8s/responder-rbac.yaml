@@ -1,0 +1,42 @@
+# Identity for the Responder. It can read and patch ONE Deployment
+# (demo/ping-web) and nothing else: no pods, no secrets, no other workloads.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: responder
+  namespace: demo
+---
+# Long-lived token for the ServiceAccount (read by make_kubeconfig.sh).
+apiVersion: v1
+kind: Secret
+metadata:
+  name: responder-token
+  namespace: demo
+  annotations:
+    kubernetes.io/service-account.name: responder
+type: kubernetes.io/service-account-token
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: responder-ping-web
+  namespace: demo
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    resourceNames: ["ping-web"]
+    verbs: ["get", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: responder-ping-web
+  namespace: demo
+subjects:
+  - kind: ServiceAccount
+    name: responder
+    namespace: demo
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: responder-ping-web
