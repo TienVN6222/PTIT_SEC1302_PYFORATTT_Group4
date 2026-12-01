@@ -1,10 +1,44 @@
 # PTIT_SEC1302_PYFORATTT_Group4
 
-## 📊 Bảng Phân Công Nhiệm Vụ Chi Tiết - Đề Tài 10 (Python cho ATTT)
-| Tuần | Giai đoạn / Mục tiêu | Sản phẩm bàn giao (Deliverables) | Thành viên 1: Lê Hoàng Tiến (Leader) | Thành viên 2: Nguyễn Vũ Anh | Thành viên 3: Nguyễn Duy Khang | Thành viên 4: Nguyễn Trường Hải | Thành viên 5: Hồ Đức Trí |
-| :---: | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Tuần 2** | **Khảo sát & Đề xuất dự án** | Đề cương dự án, Kế hoạch công việc, User Flow | - Tổng hợp yêu cầu, phân tích bài toán<br>- Lập kế hoạch & Phân công công việc<br>- Dựng VM Ubuntu trên Proxmox VE & Cài cụm Kind + Calico CNI dùng chung | - Khảo sát cơ chế K8s Audit Logs & API Event Streams<br>- Viết tài liệu phân tích 4 hành vi vi phạm cần phát hiện | - Nghiên cứu cấu trúc K8s NetworkPolicy & Labeling (`quarantine=true`)<br>- Thiết kế luồng phản ứng tự động cách ly Pod | - Khảo sát UI các hệ thống tương tự<br>- Xây dựng Sitemap & User Flow<br>- Thiết kế Layout & Wireframe các màn hình Dashboard | - Nghiên cứu công nghệ/kỹ thuật tấn công K8s mẫu (Privileged pod, `exec`, sửa NetworkPolicy)<br>- Viết đề cương chung & Lập danh sách kịch bản kiểm thử (Test Matrix) |
-| **Tuần 3** | **Thiết kế hệ thống** | Architecture Diagram, API Spec, Base Source Code, Manifests mẫu | - Thiết kế Architecture & API Spec, luồng xử lý sự kiện trung tâm<br>- Khởi tạo Repo Git & CI/CD căn bản, cấu hình Branch Protection Rules | - Thiết kế Module Watcher bằng thư viện `kubernetes` Python Client<br>- Viết bộ lọc Audit Logs/Events ban đầu | - Thiết kế Module Response Engine<br>- Định nghĩa file YAML NetworkPolicy mẫu phục vụ phong tỏa Pod | - Thiết kế Wireframe/Figma các màn hình chính (Live Alerts, Pod Matrix, Incident History)<br>- Dựng Design System & UI Components cơ bản | - Viết các file YAML ứng dụng mẫu (Frontend, Backend)<br>- Chuẩn bị bộ file YAML chứa cấu hình vi phạm để kiểm thử<br>- Viết tài liệu mô tả DB/API Endpoints |
-| **Tuần 4** | **Phát triển Nền tảng (Base Core)** | Core Engine (Base Core), Hệ thống Logging/Error Handling, Dashboard API sơ bộ | - Tích hợp Middleware, Logging, Error Handler cho Core Engine<br>- Review và duyệt Pull Requests của các thành viên | - Lập trình hoàn thiện tính năng phát hiện 2 hành vi đầu tiên (Privileged Pod & `kubectl exec` trái phép) | - Lập trình cơ chế tự động áp NetworkPolicy cách ly Pod khi nhận alert<br>- Viết khung công cụ CLI Rollback | - Dựng khung App (Layout, Header/Sidebar, Real-time Alert Notification Feed)<br>- Kết nối API hiển thị danh sách Pods hiện tại | - Chạy kịch bản tấn công thử nghiệm 1 & 2 trên môi trường Kind<br>- Viết kịch bản kiểm thử chi tiết (Test Cases) & Seed Data |
-| **Tuần 5** | **Feature Phase 1 (Chức năng chính)** | Chức năng các Module chạy thành công end-to-end (Phát hiện + Cách ly + Rollback + UI) | - Tích hợp end-to-end các module<br>- Viết Unit Test cho Business Logic / Integration Test | - Lập trình phát hiện 2 hành vi còn lại (Sửa/xóa NetworkPolicy & Truy cập Secret/ConfigMap) | - Hoàn thiện 2 chế độ **Dry-Run** vs **Enforcement Mode**<br>- Hoàn thiện CLI Rollback khôi phục trạng thái mạng (< 10s) | - Tích hợp UI với Python Backend<br>- Cho phép xem chi tiết sự kiện vi phạm và bấm nút Rollback trực tiếp từ Dashboard | - Thực hiện kiểm thử toàn diện cả 4 kịch bản tấn công end-to-end<br>- Kiểm thử chức năng & Log Bug, phối hợp sửa lỗi |
-| **Tuần 6** | **Tổng kết & Bảo vệ** | Quyền Báo cáo Bài tập lớn hoàn chỉnh, Slide, Video Demo, Môi trường Demo | - Kiểm tra môi trường Demo trên Proxmox VE<br>- Tổng kết Source Code & Hướng dẫn cài đặt (`README.md`) | - Rà soát lại mã nguồn Watcher<br>- Tối ưu hiệu năng xử lý luồng sự kiện không bị trễ (latency) | - Kiểm thử tính ổn định của kịch bản Rollback<br>- Đảm bảo trả lại trạng thái ban đầu chính xác 100% | - Rà soát UI/UX lần cuối<br>- Thiết kế Slide thuyết trình bảo vệ chuyên nghiệp | - Hoàn thiện toàn bộ Báo cáo Bài tập lớn (Word/PDF)<br>- Tổng hợp Video Demo & Tài liệu nộp |
+## Đề tài 10 – Mini SIEM: giám sát Kubernetes và phản ứng tự động
+
+🧠 **Sơ đồ tư duy (Xmind):** https://app.xmind.com/share/RF1AMXHH?xid=aoAKGpF6
+
+Một web service Flask có lỗi Command Injection chạy trên cụm Kubernetes. Hệ thống Mini SIEM thu log của Pod, phát hiện dấu hiệu RCE, tạo cảnh báo theo mức độ, tự động dừng Deployment khi có cảnh báo HIGH (chế độ demo) và hiển thị mọi thứ trên Dashboard.
+
+## Kiến trúc
+
+```mermaid
+flowchart LR
+    A[Python Attack Simulator] --> B[Flask Web Service<br/>RCE]
+    B --> C[K8s Pod Logs]
+    C --> D[Python Log Collector]
+    D --> E[Detection Engine]
+    E --> F[(SQLite<br/>Logs & Alerts)]
+    E --> G{High severity?}
+    G -- "Có (demo mode)" --> H[Responder:<br/>Stop Deployment]
+    G -- Không --> I[Tiếp tục giám sát]
+    F --> J[Streamlit Dashboard]
+    H --> J
+```
+
+## Phân công
+
+| # | Phần việc | Người phụ trách | Nhánh |
+| :-: | :--- | :--- | :--- |
+| 1 | Web service Flask có chức năng ping IP và lỗi Command Injection | Hồ Đức Trí | [`duc-tri/web-flask`](../../tree/duc-tri/web-flask) |
+| 2 | Log Collector đọc log Pod của web service trong K8s, lưu vào SQLite | Nguyễn Trường Hải | [`truong-hai/log_collector+dashboard`](../../tree/truong-hai/log_collector+dashboard) |
+| 3 | Detection Engine phát hiện dấu hiệu RCE, tạo cảnh báo kèm mức độ (severity) | Nguyễn Vũ Anh | [`vu-anh/detection-engine`](../../tree/vu-anh/detection-engine) |
+| 4 | Automated Response: khi có cảnh báo HIGH ở chế độ demo thì dừng Deployment web service; khôi phục thủ công | Lê Hoàng Tiến (Leader) | [`hoang-tien/responder`](../../tree/hoang-tien/responder) |
+| 5 | Streamlit SIEM Dashboard: hiển thị log, cảnh báo, mức độ và trạng thái web service | Nguyễn Trường Hải | [`truong-hai/log_collector+dashboard`](../../tree/truong-hai/log_collector+dashboard) |
+| 6 | Attack Simulator và kiểm thử end-to-end | Nguyễn Duy Khang | [`khang_attack`](../../tree/khang_attack) |
+
+## Môi trường lab
+
+- Cụm kubeadm 3 node: `k8s-cp1` (192.168.15.101), `k8s-w1` (.111), `k8s-w2` (.112), containerd, Calico.
+- Web service: Deployment `demo/ping-web` (image `192.168.15.101:5000/ping-web:2.0`), NodePort `30500`.
+- Hướng dẫn chạy toàn bộ hệ thống: `RUN_DEMO.md` trên nhánh `hoang-tien/responder`.
+
+> ⚠️ Chỉ dùng trong lab: web service cố ý có lỗi RCE.
+
+Bảng phân công theo đề cương ban đầu (Audit Logs, NetworkPolicy, cách ly Pod) vẫn còn trong lịch sử git của file này.
