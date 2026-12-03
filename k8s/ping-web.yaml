@@ -1,0 +1,65 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: demo
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ping-web
+  namespace: demo
+  labels:
+    app: ping-web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ping-web
+  template:
+    metadata:
+      labels:
+        app: ping-web
+    spec:
+      containers:
+        - name: ping-web
+          # Image is pushed to the local registry on cp1 (see README steps).
+          # 2.0 = web_service/app.py (Đức Trí). LAB ONLY: /api/ping runs its
+          # input in a shell (deliberate command injection), always on.
+          image: 192.168.15.101:5000/ping-web:2.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5000
+          readinessProbe:
+            httpGet: {path: /health, port: 5000}
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /health, port: 5000}
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 200m, memory: 128Mi}
+          # The image already runs as UID 10001. Do NOT set
+          # allowPrivilegeEscalation: false or drop ALL capabilities here:
+          # /usr/bin/ping needs its file capability (cap_net_raw) to work.
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ping-web
+  namespace: demo
+  labels:
+    app: ping-web
+spec:
+  type: NodePort          # reachable on any node IP: http://192.168.15.101:30500
+  selector:
+    app: ping-web
+  ports:
+    - name: http
+      port: 5000
+      targetPort: 5000
+      nodePort: 30500

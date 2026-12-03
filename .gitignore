@@ -1,0 +1,9 @@
+# never commit cluster credentials
+secrets/
+*.kubeconfig
+# runtime
+data/
+run/
+.venv/
+__pycache__/
+*.pyc
