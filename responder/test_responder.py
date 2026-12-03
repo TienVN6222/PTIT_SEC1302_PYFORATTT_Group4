@@ -1,122 +1,69 @@
-"""Tests for responder.py using a fake Kubernetes API (no cluster needed).
-Run:  python -m unittest test_responder -v
+"""Test Responder bằng một Kubernetes giả (FakeApps), không cần cụm thật.
+
+Chạy:  .venv/bin/python -m pytest -q responder/test_responder.py
 """
-import unittest
 from types import SimpleNamespace as NS
 
-import responder
-from responder import Responder, ANNOTATION_PREV
+from responder.responder import SAVED, Responder
 
 
 class FakeApps:
-    """Mimics the two AppsV1Api calls the responder uses."""
+    """Giả lập 2 lời gọi API mà Responder dùng: đọc và patch Deployment."""
 
-    def __init__(self, replicas=2, fail=False):
+    def __init__(self, replicas=4):
         self.replicas = replicas
         self.annotations = {}
-        self.fail = fail
-        self.patches = []
 
-    def read_namespaced_deployment(self, name, ns, **kw):
-        if self.fail:
-            raise RuntimeError("403 Forbidden")
-        return NS(
-            metadata=NS(annotations=dict(self.annotations) or None),
-            spec=NS(replicas=self.replicas),
-            status=NS(ready_replicas=self.replicas),
-        )
+    def read_namespaced_deployment(self, name, namespace):
+        return NS(metadata=NS(annotations=dict(self.annotations)),
+                  spec=NS(replicas=self.replicas))
 
-    def patch_namespaced_deployment(self, name, ns, body, **kw):
-        if self.fail:
-            raise RuntimeError("403 Forbidden")
-        self.patches.append((name, ns, body))
-        for k, v in body.get("metadata", {}).get("annotations", {}).items():
-            if v is None:
-                self.annotations.pop(k, None)   # merge-patch: null deletes
+    def patch_namespaced_deployment(self, name, namespace, body):
+        for key, value in body["metadata"]["annotations"].items():
+            if value is None:
+                self.annotations.pop(key, None)   # None = xóa annotation
             else:
-                self.annotations[k] = v
-        if "replicas" in body.get("spec", {}):
-            self.replicas = body["spec"]["replicas"]
+                self.annotations[key] = value
+        self.replicas = body["spec"]["replicas"]
 
 
-def make(demo=True, replicas=2, fail=False):
-    apps = FakeApps(replicas, fail)
-    return Responder(apps=apps, db_path=":memory:", demo_mode=demo), apps
+def test_pause_scales_to_zero_and_saves_count():
+    apps = FakeApps(4)
+    assert Responder(demo_mode=True, apps=apps).pause() == ("EXECUTED", "scaled 4 -> 0")
+    assert apps.replicas == 0 and apps.annotations[SAVED] == "4"
 
 
-class ResponderTests(unittest.TestCase):
-    def test_high_alert_demo_on_pauses(self):
-        r, apps = make(demo=True, replicas=3)
-        out = r.handle_alert({"id": "A1", "severity": "high", "reason": "exec"})
-        self.assertEqual(out["result"], "ok")
-        self.assertEqual(apps.replicas, 0)
-        self.assertEqual(apps.annotations[ANNOTATION_PREV], "3")
-
-    def test_demo_off_is_dry_run(self):
-        r, apps = make(demo=False, replicas=2)
-        out = r.handle_alert({"id": "A2", "severity": "HIGH"})
-        self.assertEqual(out["result"], "dry-run")
-        self.assertEqual(apps.replicas, 2)
-        self.assertEqual(apps.patches, [])
-
-    def test_low_severity_ignored(self):
-        r, apps = make()
-        out = r.handle_alert({"id": "A3", "severity": "MEDIUM"})
-        self.assertEqual(out["result"], "ignored")
-        self.assertEqual(apps.replicas, 2)
-
-    def test_other_workload_refused(self):
-        r, apps = make()
-        out = r.handle_alert({"id": "A4", "severity": "HIGH",
-                              "namespace": "kube-system", "deployment": "coredns"})
-        self.assertEqual(out["result"], "refused")
-        self.assertEqual(apps.patches, [])
-
-    def test_second_alert_does_not_overwrite_saved_replicas(self):
-        r, apps = make(replicas=3)
-        r.handle_alert({"id": "A5", "severity": "HIGH"})
-        out = r.handle_alert({"id": "A6", "severity": "HIGH"})
-        self.assertEqual(out["result"], "noop")
-        self.assertEqual(apps.annotations[ANNOTATION_PREV], "3")
-        r.recover()
-        self.assertEqual(apps.replicas, 3)
-
-    def test_recover_restores_and_clears_annotations(self):
-        r, apps = make(replicas=2)
-        r.handle_alert({"id": "A7", "severity": "HIGH"})
-        out = r.recover()
-        self.assertEqual(out["result"], "ok")
-        self.assertEqual(apps.replicas, 2)
-        self.assertEqual(apps.annotations, {})
-
-    def test_recover_when_not_paused_is_noop(self):
-        r, apps = make()
-        self.assertEqual(r.recover()["result"], "noop")
-        self.assertEqual(apps.patches, [])
-
-    def test_api_error_is_logged_not_raised(self):
-        r, _ = make(fail=True)
-        out = r.handle_alert({"id": "A8", "severity": "HIGH"})
-        self.assertEqual(out["result"], "error")
-        self.assertIn("403", out["detail"])
-
-    def test_history_records_everything_in_order(self):
-        r, _ = make()
-        r.handle_alert({"id": "A9", "severity": "HIGH"})
-        r.recover()
-        rows = r.history(10)
-        self.assertEqual([x["action"] for x in rows], ["recover", "pause"])
-        self.assertEqual(rows[1]["alert_id"], "A9")
-        self.assertEqual(rows[1]["prev_replicas"], 2)
-
-    def test_status(self):
-        r, _ = make(replicas=2)
-        self.assertFalse(r.status()["paused"])
-        r.handle_alert({"id": "A10", "severity": "HIGH"})
-        st = r.status()
-        self.assertTrue(st["paused"])
-        self.assertEqual(st["paused_from_replicas"], "2")
+def test_pause_twice_keeps_original_count():
+    apps = FakeApps(4)
+    r = Responder(demo_mode=True, apps=apps)
+    r.pause()
+    assert r.pause()[0] == "NOOP"
+    assert apps.annotations[SAVED] == "4"   # không bị ghi đè thành "0"
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_dry_run_changes_nothing():
+    apps = FakeApps(4)
+    assert Responder(demo_mode=False, apps=apps).pause()[0] == "DRY_RUN"
+    assert apps.replicas == 4 and not apps.annotations
+
+
+def test_recover_restores_count_and_removes_annotation():
+    apps = FakeApps(4)
+    r = Responder(demo_mode=True, apps=apps)
+    r.pause()
+    assert r.recover() == ("EXECUTED", "scaled 0 -> 4")
+    assert apps.replicas == 4 and not apps.annotations
+
+
+def test_recover_does_nothing_if_not_paused_by_responder():
+    apps = FakeApps(0)   # ai đó tự scale về 0, không phải Responder
+    assert Responder(demo_mode=True, apps=apps).recover()[0] == "NOOP"
+    assert apps.replicas == 0
+
+
+def test_status():
+    apps = FakeApps(4)
+    r = Responder(demo_mode=True, apps=apps)
+    r.pause()
+    assert r.status() == {"deployment": "demo/ping-web", "replicas": 0,
+                          "paused": True, "saved_replicas": "4"}

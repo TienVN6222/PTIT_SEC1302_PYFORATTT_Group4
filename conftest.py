@@ -1,7 +1,7 @@
 """Let pytest import every team member's package from the repo root.
 
 mini_siem/ and ui/ live in Dashboard_Collector/Mini_SOC (Truong Hai),
-detection_engine/ at the root (Vu Anh), responder/ and attack_sim/ at the root.
+detection_engine/ at the root (Vu Anh), responder/ at the root.
 Scripts get the same paths from PYTHONPATH (see scripts/env.sh).
 """
 import sys

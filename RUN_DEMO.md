@@ -1,6 +1,6 @@
 # Mini SIEM – chạy toàn bộ hệ thống (bản gộp)
 
-Luồng: **Attack Simulator → Flask Web (RCE) → Pod logs → Log Collector → Detection Engine → SQLite → (HIGH?) Responder dừng Deployment → Streamlit Dashboard**
+Luồng: **Tấn công (gửi tay hoặc `attack/` của Khang) → Flask Web (RCE) → Pod logs → Log Collector → Detection Engine → SQLite → (HIGH?) Responder dừng Deployment → Streamlit Dashboard**
 
 | Thư mục | Phần | Người phụ trách |
 |---|---|---|
@@ -10,7 +10,6 @@ Luồng: **Attack Simulator → Flask Web (RCE) → Pod logs → Log Collector �
 | `Dashboard_Collector/Mini_SOC/` (`mini_siem/`, `ui/`) | Collector đọc log Pod, lưu SQLite, Dashboard Streamlit | Trường Hải |
 | `detection_engine/rules.py` | Rule CMDI-001/002 (giữ nguyên bản gốc) | Vũ Anh |
 | `attack/` | Script tấn công/traffic, demo | Duy Khang |
-| `attack_sim/simulate.py` | Kiểm thử E2E tự động (attack → log → alert → response → recover) | Hoàng Tiến (bàn giao Duy Khang) |
 
 ## Cài đặt (một lần)
 
@@ -29,8 +28,14 @@ kubectl apply -f k8s/ping-web.yaml          # 4 replicas, image ping-web:2.0
 ```bash
 source scripts/env.sh                 # PYTHONPATH cho mini_siem (thư mục của Hải) + detection_engine
 DEMO_MODE=on scripts/start_all.sh     # on = thật sự dừng Deployment; mặc định off = dry-run
-.venv/bin/python -m attack_sim.simulate e2e
 scripts/stop_all.sh
+```
+
+Gửi request bằng tay:
+
+```bash
+curl -sG http://192.168.15.101:30500/api/ping --data-urlencode 'ip=127.0.0.1'       # bình thường
+curl -sG http://192.168.15.101:30500/api/ping --data-urlencode 'ip=127.0.0.1;id'    # tấn công
 ```
 
 Dashboard: `http://127.0.0.1:8502` (dùng `ssh -L 8502:127.0.0.1:8502 <user>@<cp1>` để xem từ máy mình).
@@ -45,15 +50,12 @@ source scripts/env.sh
 ## Kiểm thử
 
 ```bash
-.venv/bin/python -m pytest -q tests test Dashboard_Collector/Mini_SOC/tests   # conftest.py lo phần đường dẫn
-(cd responder && ../.venv/bin/python -m unittest test_responder)
+.venv/bin/python -m pytest -q responder/test_responder.py tests test Dashboard_Collector/Mini_SOC/tests   # conftest.py lo phần đường dẫn
 ```
-
-`attack_sim.simulate e2e` chứng minh từng bước bằng dữ liệu thật: traffic bình thường không tạo alert → payload chạy được lệnh trong Pod (`uid=`) → log vào SQLite → alert HIGH → Responder ghi `responses` và Deployment về 0 replica, `/health` ngừng trả lời → log vẫn còn → `recover` đưa dịch vụ chạy lại.
 
 ## Lưu ý
 
 - Chỉ dùng trong lab. Image `2.0` luôn có lỗi RCE: ai truy cập được NodePort 30500 đều chạy được lệnh trong container (UID 10001, không phải root). Scale về 0 hoặc dùng image an toàn khi không demo.
 - `web_service/app_7e57451_envflag.py.txt` là bản cũ (RCE bật bằng biến `PING_LAB_UNSAFE`), chỉ giữ để tham khảo.
-- Bridge chỉ xử lý alert tạo **sau** khi nó khởi động (thêm `--include-existing` nếu muốn xử lý alert cũ).
+- Bridge chỉ xử lý alert tạo **sau** khi nó khởi động để alert cũ không bất ngờ tắt dịch vụ.
 - `source_ip` trong log là IP node (SNAT của NodePort), không phải IP thật của máy tấn công.

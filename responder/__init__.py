@@ -1,2 +1,2 @@
-"""Responder package (Hoàng Tiến): pause / recover the lab Deployment."""
-from .responder import ANNOTATION_PREV, ANNOTATION_TS, Responder  # noqa: F401
+"""Responder package (Hoàng Tiến): tắt / bật lại Deployment demo/ping-web."""
+from .responder import Responder  # noqa: F401

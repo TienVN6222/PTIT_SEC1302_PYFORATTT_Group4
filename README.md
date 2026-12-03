@@ -37,6 +37,6 @@ flowchart LR
 
 - Cụm kubeadm 3 node: `k8s-cp1` (192.168.15.101), `k8s-w1` (.111), `k8s-w2` (.112), containerd, Calico.
 - Web service: Deployment `demo/ping-web` (image `192.168.15.101:5000/ping-web:2.0`), NodePort `30500`.
-- Hướng dẫn chạy toàn bộ hệ thống: `RUN_DEMO.md` trên nhánh `hoang-tien/responder`.
+- Hướng dẫn chạy toàn bộ hệ thống: [`RUN_DEMO.md`](RUN_DEMO.md).
 
 > ⚠️ Chỉ dùng trong lab: web service cố ý có lỗi RCE.
