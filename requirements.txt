@@ -1,0 +1,3 @@
+# Whole Mini SIEM (collector + dashboard + responder + web service + attack sim)
+-r Dashboard_Collector/Mini_SOC/requirements.txt
+-r web_service/requirements.txt

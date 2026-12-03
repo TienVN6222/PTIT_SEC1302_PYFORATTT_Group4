@@ -11,7 +11,7 @@ metadata:
   labels:
     app: ping-web
 spec:
-  replicas: 2
+  replicas: 4
   selector:
     matchLabels:
       app: ping-web
@@ -20,6 +20,25 @@ spec:
       labels:
         app: ping-web
     spec:
+      # Fail over faster: give up on a dead node's pods after 30s (default 300s)
+      tolerations:
+        - key: node.kubernetes.io/not-ready
+          operator: Exists
+          effect: NoExecute
+          tolerationSeconds: 30
+        - key: node.kubernetes.io/unreachable
+          operator: Exists
+          effect: NoExecute
+          tolerationSeconds: 30
+      # Keep 1 pod per worker; ignore tainted (dead) nodes so failover still works
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          nodeTaintsPolicy: Honor
+          labelSelector:
+            matchLabels:
+              app: ping-web
       containers:
         - name: ping-web
           # Image is pushed to the local registry on cp1 (see README steps).
@@ -27,6 +46,17 @@ spec:
           # input in a shell (deliberate command injection), always on.
           image: 192.168.15.101:5000/ping-web:2.0
           imagePullPolicy: IfNotPresent
+          # Same server as the image's CMD (waitress, app:app, port 5000), plus a
+          # SIGTERM handler. As PID 1 the plain CMD ignores SIGTERM, gets
+          # SIGKILLed after the grace period and shows "Error"; this exits 0 at once.
+          command:
+            - python
+            - -c
+            - >-
+              import signal, sys;
+              signal.signal(signal.SIGTERM, lambda *a: sys.exit(0));
+              from waitress import serve; from app import app;
+              serve(app, listen='0.0.0.0:5000')
           ports:
             - containerPort: 5000
           readinessProbe:

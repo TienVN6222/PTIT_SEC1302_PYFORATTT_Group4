@@ -7,18 +7,19 @@ Luồng: **Attack Simulator → Flask Web (RCE) → Pod logs → Log Collector �
 | `web_service/` | Flask `/api/ping` có lỗi Command Injection (image `ping-web:2.0`, luôn bật), log JSON | Đức Trí |
 | `k8s/ping-web.yaml`, `k8s/responder-rbac.yaml`, `responder/responder.py` | Deployment/Service, Responder dừng/khôi phục Deployment | Hoàng Tiến |
 | `responder/bridge.py` | Cầu nối: alert HIGH trong SQLite → Responder → bảng `responses` | Hoàng Tiến |
-| `mini_siem/`, `ui/` | Collector đọc log Pod, lưu SQLite, Dashboard Streamlit | Trường Hải |
+| `Dashboard_Collector/Mini_SOC/` (`mini_siem/`, `ui/`) | Collector đọc log Pod, lưu SQLite, Dashboard Streamlit | Trường Hải |
 | `detection_engine/rules.py` | Rule CMDI-001/002 (giữ nguyên bản gốc) | Vũ Anh |
-| `attack_sim/simulate.py` | Traffic bình thường + tấn công, kiểm thử E2E tự động | Duy Khang |
+| `attack/` | Script tấn công/traffic, demo | Duy Khang |
+| `attack_sim/simulate.py` | Kiểm thử E2E tự động (attack → log → alert → response → recover) | Hoàng Tiến (bàn giao Duy Khang) |
 
 ## Cài đặt (một lần)
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt -r web_service/requirements.txt
+.venv/bin/pip install -r requirements.txt
 kubectl apply -f k8s/responder-rbac.yaml
 bash k8s/make_kubeconfig.sh https://192.168.15.101:6443 secrets/responder.kubeconfig
-kubectl apply -f k8s/ping-web.yaml          # 2 replicas, image ping-web:2.0
+kubectl apply -f k8s/ping-web.yaml          # 4 replicas, image ping-web:2.0
 ```
 
 `secrets/` bị git-ignore. Responder chỉ dùng `secrets/responder.kubeconfig` (ServiceAccount chỉ được get/patch `demo/ping-web`).
@@ -26,6 +27,7 @@ kubectl apply -f k8s/ping-web.yaml          # 2 replicas, image ping-web:2.0
 ## Chạy
 
 ```bash
+source scripts/env.sh                 # PYTHONPATH cho mini_siem (thư mục của Hải) + detection_engine
 DEMO_MODE=on scripts/start_all.sh     # on = thật sự dừng Deployment; mặc định off = dry-run
 .venv/bin/python -m attack_sim.simulate e2e
 scripts/stop_all.sh
@@ -36,13 +38,14 @@ Dashboard: `http://127.0.0.1:8502` (dùng `ssh -L 8502:127.0.0.1:8502 <user>@<cp
 Khôi phục thủ công sau khi bị dừng:
 
 ```bash
+source scripts/env.sh
 .venv/bin/python -m responder.bridge recover
 ```
 
 ## Kiểm thử
 
 ```bash
-.venv/bin/python -m pytest -q tests test           # collector, detection, dashboard, bridge
+.venv/bin/python -m pytest -q tests test Dashboard_Collector/Mini_SOC/tests   # conftest.py lo phần đường dẫn
 (cd responder && ../.venv/bin/python -m unittest test_responder)
 ```
 

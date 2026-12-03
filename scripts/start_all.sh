@@ -9,6 +9,7 @@ DEMO=${DEMO_MODE:-off}
 PORT=${DASHBOARD_PORT:-8502}
 DB=${SIEM_DB:-data/mini_siem.db}
 mkdir -p data run
+source scripts/env.sh
 
 start() {
   local name=$1; shift
@@ -23,6 +24,6 @@ start() {
 start collector .venv/bin/python -m mini_siem.collector --db "$DB" \
   --namespaces demo --selector app=ping-web --interval 5
 start bridge env DEMO_MODE="$DEMO" .venv/bin/python -m responder.bridge --db "$DB" run
-start dashboard env SIEM_DB="$DB" .venv/bin/streamlit run ui/app.py \
+start dashboard env SIEM_DB="$DB" .venv/bin/streamlit run Dashboard_Collector/Mini_SOC/ui/app.py \
   --server.address 127.0.0.1 --server.port "$PORT" --server.headless true
 echo "responder mode: DEMO_MODE=$DEMO   dashboard: http://127.0.0.1:$PORT"
