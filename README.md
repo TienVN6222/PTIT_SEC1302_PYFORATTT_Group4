@@ -40,5 +40,3 @@ flowchart LR
 - Hướng dẫn chạy toàn bộ hệ thống: `RUN_DEMO.md` trên nhánh `hoang-tien/responder`.
 
 > ⚠️ Chỉ dùng trong lab: web service cố ý có lỗi RCE.
-
-Bảng phân công theo đề cương ban đầu (Audit Logs, NetworkPolicy, cách ly Pod) vẫn còn trong lịch sử git của file này.
